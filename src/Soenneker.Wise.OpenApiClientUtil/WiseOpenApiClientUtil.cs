@@ -19,9 +19,10 @@ public sealed class WiseOpenApiClientUtil : IWiseOpenApiClientUtil
 
     public WiseOpenApiClientUtil(IWiseOpenApiHttpClient httpClientProvider)
     {
-        _client = new AsyncSingleton<WiseOpenApiClient>(async token =>
+        _client = new AsyncSingleton<WiseOpenApiClient>(httpClientProvider, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientProvider.Get(token).NoSync();
+            var clientProvider = (IWiseOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
