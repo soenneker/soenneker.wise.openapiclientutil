@@ -15,6 +15,7 @@ namespace Soenneker.Wise.OpenApiClientUtil;
 /// <inheritdoc cref="IWiseOpenApiClientUtil" />
 public sealed class WiseOpenApiClientUtil : IWiseOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<WiseOpenApiClient> _client;
 
     public WiseOpenApiClientUtil(IWiseOpenApiHttpClient httpClientProvider)
@@ -24,7 +25,7 @@ public sealed class WiseOpenApiClientUtil : IWiseOpenApiClientUtil
             var clientProvider = (IWiseOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress?.AbsoluteUri.TrimEnd('/') ??
                           throw new InvalidOperationException("The Wise HTTP client does not have a base address.")
